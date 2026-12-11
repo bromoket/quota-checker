@@ -1,0 +1,33 @@
+{
+  "name": "quota-checker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Live subscription-quota service for Claude, ChatGPT and Command Code, served over your own tailnet, with its own OAuth logins.",
+  "license": "MIT",
+  "author": "bromoket",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bromoket/quota-checker.git"
+  },
+  "files": [
+    "src",
+    "deploy",
+    "CHANGELOG.md",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "bun": ">=1.4.2"
+  },
+  "scripts": {
+    "start": "bun src/main.ts",
+    "cli": "bun src/cli.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "check": "tsc --noEmit && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^7.0.2"
+  }
+}

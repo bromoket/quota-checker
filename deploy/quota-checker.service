@@ -1,0 +1,42 @@
+[Unit]
+Description=quota-checker: live subscription quota over Tailscale
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=quota
+Group=quota
+Environment=HOME=/home/quota
+Environment=QUOTA_CHECKER_STATE=/home/quota/.local/state/quota-checker
+WorkingDirectory=/home/quota/.local/lib/quota-checker
+ExecStart=/home/quota/.bun/bin/bun src/main.ts
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+# Adapt User, Group and paths. Writes only its state directory; the Tailscale LocalAPI socket is read-only.
+ReadWritePaths=/home/quota/.local/state/quota-checker
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
