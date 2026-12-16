@@ -19,15 +19,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+        os: [linux, macos]
+    # On the Xeon (see .github/RUNNERS.md): Linux on the gha-public runner, Windows and macOS in a fresh VM per
+    # job. Pull requests from forks run on GitHub's runners instead, so nobody else's code reaches the Xeon.
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON(format('["self-hosted","{0}","x64","xeon","public"]', matrix.os)) || (matrix.os == 'linux' && 'ubuntu-latest' || format('{0}-latest', matrix.os)) }}
+    timeout-minutes: 120  # includes waiting in the Xeon's one-job-at-a-time queue; steps keep tight limits
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        timeout-minutes: 5
+      # The Xeon's Linux runner account is shared between jobs: global installs go to this job's temp dir.
+      - name: Keep global installs in the job's temp dir
+        shell: bash
+        run: |
+          {
+            echo "BUN_INSTALL_GLOBAL_DIR=$RUNNER_TEMP/bun-global"
+            echo "BUN_INSTALL_BIN=$RUNNER_TEMP/bun-bin"
+            echo "PI_RUNTIME_NODE_MODULES=$RUNNER_TEMP/bun-global/node_modules"
+          } >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
+        timeout-minutes: 1
       - name: Install locked dependencies
         run: bun install --frozen-lockfile
+        timeout-minutes: 5
       - name: Typecheck and test
         run: bun run check
+        timeout-minutes: 15
